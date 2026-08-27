@@ -1,0 +1,23 @@
+# Dependencias y compilados
+node_modules/
+dist/
+.env
+*.log
+.DS_Store
+
+# Archivos de configuración local de agentes o entornos
+.gemini/
+.claude/*
+.agents
+spec/*
+investigaciones/*
+skills-lock.json
+
+# Go: binarios compilados y base de datos local de desarrollo
+/tjscan
+/tjscan.exe
+*.db
+*.db-journal
+
+# Datos persistentes de MongoDB (bind mount local — no versionar)
+data/

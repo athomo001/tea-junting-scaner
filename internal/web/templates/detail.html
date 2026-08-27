@@ -1,0 +1,182 @@
+{{define "content"}}
+<div class="actions-bar">
+  <div>
+    <h1 class="mono">{{.Detail.Target.Value}}</h1>
+    <p class="small muted">
+      {{t .Lang "detail_meta_started"}}: {{.Detail.Run.StartedAt.Format "2006-01-02 15:04"}} ·
+      {{t .Lang "detail_meta_duration"}}: {{.Duration}} ·
+      <span class="status-{{.Detail.Run.Status}}">{{.Detail.Run.Status}}</span>
+    </p>
+  </div>
+  <details class="dropdown">
+    <summary class="btn">{{t .Lang "detail_export"}} ▾</summary>
+    <div class="menu">
+      <a href="/api/v1/runs/{{.Detail.Run.ID}}/export?format=json">JSON</a>
+      <a href="/api/v1/runs/{{.Detail.Run.ID}}/export?format=csv">CSV</a>
+      <a href="/api/v1/runs/{{.Detail.Run.ID}}/export?format=txt">TXT</a>
+      <a href="/api/v1/runs/{{.Detail.Run.ID}}/export?format=pdf">PDF</a>
+    </div>
+  </details>
+  <a class="btn" href="/diff?target_id={{.Detail.Target.ID}}&from={{.Detail.Run.ID}}&to={{.Detail.Run.ID}}">{{t .Lang "detail_compare"}}</a>
+</div>
+
+<p class="small">
+  {{t .Lang "detail_meta_providers"}}: {{if .Detail.Run.ProvidersQueried}}{{range $i, $p := .Detail.Run.ProvidersQueried}}{{if $i}}, {{end}}{{$p}}{{end}}{{else}}—{{end}}<br>
+  {{t .Lang "detail_meta_active_scan"}}: {{if .Detail.Run.ActiveScanEnabled}}{{t .Lang "detail_meta_active_scan_yes"}} {{if .Detail.Run.PortProfile}}{{.Detail.Run.PortProfile}}{{end}}{{else}}{{t .Lang "detail_meta_active_scan_no"}}{{end}}
+</p>
+
+{{if .Detail.Run.Error}}
+<p class="status-error"><strong>{{t .Lang "detail_warnings"}}:</strong> {{.Detail.Run.Error}}</p>
+{{end}}
+
+{{if not .Detail.Run.ActiveScanEnabled}}
+<p class="callout">
+  {{t .Lang "detail_active_scan_off_notice"}}
+  <a href="/runs/new?target={{.Detail.Target.Value}}">{{t .Lang "detail_active_scan_off_cta"}}</a>
+</p>
+{{end}}
+
+{{range .Detail.IntelDelTarget}}
+{{if eq .Provider "whois"}}
+<p class="small"><strong>{{t $.Lang "detail_meta_whois"}}:</strong> <span class="mono">{{.Summary}}</span></p>
+{{end}}
+{{end}}
+
+<h2>{{t .Lang "detail_signals_summary"}}</h2>
+{{if eq .Counts.Total 0}}
+<p class="muted">{{t .Lang "detail_signals_none"}}</p>
+{{else}}
+<div x-data="{ filtro: 'todas' }">
+<p class="summary-counts">
+  <button type="button" class="btn-link count sev-high" :class="{ muted: filtro !== 'todas' && filtro !== 'high' }"
+    :aria-current="filtro === 'high'" @click="filtro = (filtro === 'high' ? 'todas' : 'high')">{{.Counts.High}} {{t .Lang "sev_high"}}</button>
+  <button type="button" class="btn-link count sev-medium" :class="{ muted: filtro !== 'todas' && filtro !== 'medium' }"
+    :aria-current="filtro === 'medium'" @click="filtro = (filtro === 'medium' ? 'todas' : 'medium')">{{.Counts.Medium}} {{t .Lang "sev_medium"}}</button>
+  <button type="button" class="btn-link count sev-low" :class="{ muted: filtro !== 'todas' && filtro !== 'low' }"
+    :aria-current="filtro === 'low'" @click="filtro = (filtro === 'low' ? 'todas' : 'low')">{{.Counts.Low}} {{t .Lang "sev_low"}}</button>
+  <button type="button" class="btn-link count sev-info" :class="{ muted: filtro !== 'todas' && filtro !== 'info' }"
+    :aria-current="filtro === 'info'" @click="filtro = (filtro === 'info' ? 'todas' : 'info')">{{.Counts.Info}} {{t .Lang "sev_info"}}</button>
+  <button type="button" class="btn-link small muted" x-show="filtro !== 'todas'" x-cloak @click="filtro = 'todas'">{{t .Lang "detail_filter_clear"}}</button>
+</p>
+{{end}}
+
+{{if .Detail.SignalsDelTarget}}
+<ul class="list-plain">
+  {{range .Detail.SignalsDelTarget}}
+  <li x-show="filtro === 'todas' || filtro === '{{.Severity}}'">
+    <span class="badge sev-{{.Severity}}">{{.Category}}</span> <span class="sev-{{.Severity}}">{{.Title}}</span>
+    {{if .Detail}}<details class="collapse"><summary>{{t $.Lang "detail_raw_json"}}</summary><div class="raw-json">{{.Detail}}</div></details>{{end}}
+  </li>
+  {{end}}
+</ul>
+{{end}}
+
+{{$hasTargetIntel := false}}
+{{range .Detail.IntelDelTarget}}{{if ne .Provider "whois"}}{{$hasTargetIntel = true}}{{end}}{{end}}
+{{if $hasTargetIntel}}
+<h2>{{t .Lang "detail_intel_target"}}</h2>
+<ul class="list-plain">
+  {{range .Detail.IntelDelTarget}}
+  {{if ne .Provider "whois"}}
+  <li>
+    <span class="badge">{{.Provider}}</span>{{if .FromCache}} <span class="muted small">({{t $.Lang "detail_from_cache"}})</span>{{end}}
+    {{$b := intelBadge .Provider .Summary}}{{if $b.Text}} <span class="{{$b.Class}}">{{$b.Text}}</span>{{end}}
+    <details class="collapse"><summary>{{t $.Lang "detail_raw_json"}}</summary><div class="raw-json">{{.Summary}}</div></details>
+  </li>
+  {{end}}
+  {{end}}
+</ul>
+{{end}}
+
+{{$groups := findingGroups .Detail}}
+{{if $groups}}
+<h2>{{t .Lang "detail_findings_by_type_title"}}</h2>
+<ul class="list-plain">
+  {{range $groups}}
+  <li x-show="filtro === 'todas' || filtro === '{{.Severity}}'">
+    <span class="badge sev-{{.Severity}}">{{.Category}}</span> <span class="sev-{{.Severity}}">{{.Title}}</span>
+    <details class="collapse">
+      <summary>{{len .Assets}} {{t $.Lang "detail_findings_by_type_affects"}}</summary>
+      <ul class="list-plain indent">
+        {{range .Assets}}<li class="mono small">{{.Label}}</li>{{end}}
+      </ul>
+    </details>
+  </li>
+  {{end}}
+</ul>
+{{end}}
+
+<h2>{{t .Lang "detail_assets_title"}}</h2>
+{{if not .Detail.Assets}}
+<p class="muted">{{t .Lang "detail_assets_none"}}</p>
+{{else}}
+{{range .Detail.Assets}}
+<details>
+  <summary class="mono">[{{.Source}}] {{if .Hostname}}{{.Hostname}}{{else}}-{{end}} {{if .IP}}({{.IP}}){{end}}</summary>
+  <div class="indent">
+    {{$rows := portRows .}}
+    {{if $rows}}
+    <h3>{{t $.Lang "detail_findings_title"}}</h3>
+    <table class="data ports-table">
+      <thead>
+        <tr>
+          <th>{{t $.Lang "detail_port_col_port"}}</th>
+          <th>{{t $.Lang "detail_port_col_state"}}</th>
+          <th>{{t $.Lang "detail_port_col_service"}}</th>
+          <th>{{t $.Lang "detail_port_col_detail"}}</th>
+          <th>{{t $.Lang "detail_port_col_tls"}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range $rows}}
+        <tr{{if .Sensitive}} class="sev-{{.Severity}}"{{end}}>
+          <td class="mono">{{.Port}}/{{.Proto}}</td>
+          <td class="status-ok">{{t $.Lang "detail_port_state_open"}}</td>
+          <td class="mono">{{.Service}}</td>
+          <td class="small">{{.Detail}}</td>
+          <td class="small">
+            {{if .TLSNote}}<span class="sev-{{.TLSSeverity}}">{{.TLSNote}}</span>
+            {{else if .IsHTTPS}}
+              {{if tlsChecked $.Detail.Run.ActiveScanEnabled $.Detail.Run.ChecksSelected}}<span class="status-ok">{{t $.Lang "detail_tls_ok"}}</span>
+              {{else}}<span class="muted">{{t $.Lang "detail_tls_not_checked"}}</span>{{end}}
+            {{end}}
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+    {{end}}
+    {{if .Intel}}
+    <h3>{{t $.Lang "detail_intel_title"}}</h3>
+    <ul class="list-plain">
+      {{range .Intel}}
+      <li>
+        <span class="badge">{{.Provider}}</span>{{if .FromCache}} <span class="muted small">({{t $.Lang "detail_from_cache"}})</span>{{end}}
+        {{$b := intelBadge .Provider .Summary}}{{if $b.Text}} <span class="{{$b.Class}}">{{$b.Text}}</span>{{end}}
+        <details class="collapse"><summary>{{t $.Lang "detail_raw_json"}}</summary><div class="raw-json">{{.Summary}}</div></details>
+      </li>
+      {{end}}
+    </ul>
+    {{end}}
+    {{if .Signals}}
+    <h3>{{t $.Lang "detail_signals_title"}}</h3>
+    <ul class="list-plain">
+      {{range .Signals}}
+      <li x-show="filtro === 'todas' || filtro === '{{.Severity}}'">
+        <span class="badge sev-{{.Severity}}">{{.Category}}</span> <span class="sev-{{.Severity}}">{{.Title}}</span>
+        {{if .Detail}}<details class="collapse"><summary>{{t $.Lang "detail_raw_json"}}</summary><div class="raw-json">{{.Detail}}</div></details>{{end}}
+      </li>
+      {{end}}
+    </ul>
+    {{end}}
+  </div>
+</details>
+{{end}}
+{{end}}
+{{if ne .Counts.Total 0}}</div>{{end}}
+
+<details class="collapse" hx-get="/api/v1/runs/{{.Detail.Run.ID}}/export?format=txt" hx-trigger="toggle once" hx-target="find pre" hx-swap="innerHTML">
+  <summary>{{t .Lang "detail_view_console"}}</summary>
+  <pre class="console mono console-auto-height"></pre>
+</details>
+{{end}}

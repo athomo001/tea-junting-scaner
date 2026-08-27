@@ -1,0 +1,36 @@
+{{define "content"}}
+<p><a href="/">{{t .Lang "history_back_home"}}</a></p>
+<div class="actions-bar">
+  <h1 class="mono">{{.Target.Value}}</h1>
+  {{if ge (len .Runs) 2}}
+  <a class="btn" href="/diff?target_id={{.Target.ID}}">{{t .Lang "detail_compare"}}</a>
+  {{end}}
+</div>
+
+<table class="data">
+  <thead>
+    <tr>
+      <th>{{t .Lang "history_col_started"}}</th>
+      <th>{{t .Lang "home_col_status"}}</th>
+      <th>{{t .Lang "history_col_active"}}</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {{range .Runs}}
+    <tr id="run-row-{{.ID}}">
+      <td><a href="/runs/{{.ID}}">{{.StartedAt.Format "2006-01-02 15:04"}}</a></td>
+      <td><span class="status-{{.Status}}">{{.Status}}</span></td>
+      <td>{{if .ActiveScanEnabled}}{{t $.Lang "config_yes"}}{{else}}{{t $.Lang "config_no"}}{{end}}</td>
+      <td class="row-actions">
+        <button type="button" class="btn-link"
+          hx-delete="/api/v1/runs/{{.ID}}"
+          hx-confirm="{{t $.Lang "history_delete_confirm"}}"
+          hx-target="#run-row-{{.ID}}"
+          hx-swap="delete">{{t $.Lang "history_delete"}}</button>
+      </td>
+    </tr>
+    {{end}}
+  </tbody>
+</table>
+{{end}}

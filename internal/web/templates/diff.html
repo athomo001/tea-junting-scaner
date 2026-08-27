@@ -1,0 +1,74 @@
+{{define "content"}}
+<h1>{{t .Lang "diff_title"}}</h1>
+
+{{if not .Target}}
+<p class="muted">{{t .Lang "diff_pick_target"}}</p>
+{{else}}
+<form method="get" action="/diff">
+  <input type="hidden" name="target_id" value="{{.Target.ID}}">
+  <label>{{t .Lang "diff_from"}}
+    <select name="from">
+      {{range .Runs}}<option value="{{.ID}}" {{if eq .ID $.From}}selected{{end}}>#{{.ID}} — {{.StartedAt.Format "2006-01-02 15:04"}}</option>{{end}}
+    </select>
+  </label>
+  <label>{{t .Lang "diff_to"}}
+    <select name="to">
+      {{range .Runs}}<option value="{{.ID}}" {{if eq .ID $.To}}selected{{end}}>#{{.ID}} — {{.StartedAt.Format "2006-01-02 15:04"}}</option>{{end}}
+    </select>
+  </label>
+  <button type="submit" class="primary">{{t .Lang "diff_submit"}}</button>
+</form>
+
+{{if .Error}}<p class="status-error">{{.Error}}</p>{{end}}
+
+{{if .Result}}
+{{$r := .Result}}
+
+<h2>{{t .Lang "diff_assets_new"}}</h2>
+{{if not $r.AssetsNuevos}}<p class="muted small">{{t .Lang "diff_empty_section"}}</p>{{else}}
+<ul class="list-plain">{{range $r.AssetsNuevos}}<li class="mono">+ [{{.Source}}] {{if .Hostname}}{{.Hostname}}{{end}} {{if .IP}}({{.IP}}){{end}}</li>{{end}}</ul>
+{{end}}
+
+<h2>{{t .Lang "diff_assets_gone"}}</h2>
+{{if not $r.AssetsDesaparecidos}}<p class="muted small">{{t .Lang "diff_empty_section"}}</p>{{else}}
+<ul class="list-plain">{{range $r.AssetsDesaparecidos}}<li class="mono">− [{{.Source}}] {{if .Hostname}}{{.Hostname}}{{end}} {{if .IP}}({{.IP}}){{end}}</li>{{end}}</ul>
+{{end}}
+
+<h2>{{t .Lang "diff_ports_new"}}</h2>
+{{if not $r.PuertosNuevos}}<p class="muted small">{{t .Lang "diff_empty_section"}}</p>{{else}}
+<ul class="list-plain">{{range $r.PuertosNuevos}}<li class="mono">+ [{{.Protocolo}}] {{.URL}} — {{if .Hostname}}{{.Hostname}}{{else}}{{.IP}}{{end}}</li>{{end}}</ul>
+{{end}}
+
+<h2>{{t .Lang "diff_ports_closed"}}</h2>
+{{if not $r.PuertosCerrados}}<p class="muted small">{{t .Lang "diff_empty_section"}}</p>{{else}}
+<ul class="list-plain">{{range $r.PuertosCerrados}}<li class="mono">− [{{.Protocolo}}] {{.URL}} — {{if .Hostname}}{{.Hostname}}{{else}}{{.IP}}{{end}}</li>{{end}}</ul>
+{{end}}
+
+<h2>{{t .Lang "diff_intel_changed"}}</h2>
+{{if not $r.IntelCambiada}}<p class="muted small">{{t .Lang "diff_empty_section"}}</p>{{else}}
+<ul class="list-plain">
+  {{range $r.IntelCambiada}}
+  <li><span class="badge">{{.Provider}}</span> <span class="mono">{{.Campo}}</span> — {{if .Hostname}}{{.Hostname}}{{else if .IP}}{{.IP}}{{else}}target{{end}}
+    <div class="raw-json">{{.Antes}} → {{.Despues}}</div>
+  </li>
+  {{end}}
+</ul>
+{{end}}
+
+<h2>{{t .Lang "diff_signals_new"}}</h2>
+{{if not $r.SignalsNuevas}}<p class="muted small">{{t .Lang "diff_empty_section"}}</p>{{else}}
+<ul class="list-plain">{{range $r.SignalsNuevas}}<li><span class="badge sev-{{.Severity}}">{{.Category}}</span> <span class="sev-{{.Severity}}">{{.Title}}</span></li>{{end}}</ul>
+{{end}}
+
+<h2>{{t .Lang "diff_signals_resolved"}}</h2>
+{{if not $r.SignalsResueltas}}<p class="muted small">{{t .Lang "diff_empty_section"}}</p>{{else}}
+<ul class="list-plain">{{range $r.SignalsResueltas}}<li><span class="badge status-resolved">{{.Category}}</span> <span class="status-resolved">{{.Title}}</span></li>{{end}}</ul>
+{{end}}
+
+{{if $r.CategoriasNoComparables}}
+<p class="hint">{{t .Lang "diff_not_comparable"}}: {{range $i, $c := $r.CategoriasNoComparables}}{{if $i}}, {{end}}{{$c}}{{end}}</p>
+{{end}}
+
+{{end}}
+{{end}}
+{{end}}

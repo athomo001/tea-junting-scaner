@@ -1,0 +1,342 @@
+/* tjscan — CSS propio, sin framework. Reglas de spec/06-ui-ux.md ("que no
+   parezca hecho por una IA"): sin tarjetas/sombras/gradientes decorativos,
+   jerarquía por espacio y tipografía, color estrictamente semántico
+   (severidad/estado), listas planas con separadores finos. */
+
+:root {
+  --bg: #ffffff;
+  --text: #17181a;
+  --text-muted: #63676e;
+  --border: #dfe1e4;
+  --accent: #1d4ed8;
+  --accent-contrast: #ffffff;
+  --success: #15803d;
+  --sev-high: #b91c1c;
+  --sev-medium: #92610a;
+  --sev-info: #1d4ed8;
+  --console-bg: #14161a;
+  --console-text: #d8dadd;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 40px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121314;
+    --text: #e7e8ea;
+    --text-muted: #9a9ea5;
+    --border: #33363a;
+    --accent: #6d9bff;
+    --accent-contrast: #0b0c0d;
+    --success: #4ade80;
+    --sev-high: #f87171;
+    --sev-medium: #eab308;
+    --sev-info: #6d9bff;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #121314;
+  --text: #e7e8ea;
+  --text-muted: #9a9ea5;
+  --border: #33363a;
+  --accent: #6d9bff;
+  --accent-contrast: #0b0c0d;
+  --success: #4ade80;
+  --sev-high: #f87171;
+  --sev-medium: #eab308;
+  --sev-info: #6d9bff;
+}
+
+* { box-sizing: border-box; }
+
+[x-cloak] { display: none !important; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+a { color: var(--accent); }
+a:not(:hover) { text-decoration: none; }
+
+code, .mono, .console, table.data td.mono {
+  font-family: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, Menlo, monospace;
+}
+
+/* ---------- layout general ---------- */
+
+header.site {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+header.site .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+header.site .brand-icon {
+  flex-shrink: 0;
+}
+
+header.site nav.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+header.site nav.controls a {
+  color: var(--text-muted);
+}
+header.site nav.controls a[aria-current="true"] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+
+h1 { font-size: 1.4rem; font-weight: 700; margin: 0 0 var(--space-3); }
+h2 { font-size: 1.05rem; font-weight: 700; margin: var(--space-5) 0 var(--space-2); }
+h3 { font-size: 0.95rem; font-weight: 600; margin: var(--space-3) 0 var(--space-1); }
+
+p { margin: var(--space-2) 0; }
+p.hint { color: var(--text-muted); font-size: 0.85rem; }
+
+/* ---------- barra de acciones única (regla 11) ---------- */
+
+.actions-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+/* ---------- listas/tablas planas (regla 5) ---------- */
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+}
+table.data th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+table.data td {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+table.data tr:last-child td { border-bottom: none; }
+table.data tr.row-link { cursor: pointer; }
+table.data tr.row-link:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+
+.list-plain { list-style: none; margin: 0; padding: 0; }
+.list-plain > li {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+.list-plain > li:last-child { border-bottom: none; }
+
+.row-actions { margin-left: auto; display: flex; gap: var(--space-2); }
+
+/* ---------- botones y controles (regla 8) ---------- */
+
+button, .btn, input[type="submit"] {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: var(--space-1) var(--space-3);
+  cursor: pointer;
+  border-radius: 3px;
+}
+button:hover, .btn:hover { border-color: var(--text-muted); }
+
+button.primary, .btn.primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+button:disabled, .btn.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button.link, .btn-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+input[type="text"], input[type="search"], select {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: var(--space-1) var(--space-2);
+  border-radius: 3px;
+}
+
+label.checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+}
+label.checkbox-row.header {
+  font-weight: 600;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+  margin-top: var(--space-2);
+}
+label.checkbox-row .desc {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  display: block;
+}
+label.checkbox-row[data-disabled="true"] { color: var(--text-muted); }
+
+fieldset {
+  border: none;
+  padding: 0;
+  margin: var(--space-3) 0;
+}
+fieldset > .indent { padding-left: var(--space-4); }
+
+/* dropdown de exportación / opciones avanzadas: <details> nativo, sin JS */
+details.dropdown { position: relative; }
+details.dropdown > summary {
+  list-style: none;
+  cursor: pointer;
+}
+details.dropdown > summary::-webkit-details-marker { display: none; }
+details.dropdown[open] > .menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  min-width: 160px;
+  z-index: 10;
+  margin-top: var(--space-1);
+}
+details.dropdown .menu a, details.dropdown .menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: var(--space-2);
+  border: none;
+  background: none;
+  color: var(--text);
+}
+details.dropdown .menu a:hover, details.dropdown .menu button:hover {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+details.collapse > summary {
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+/* ---------- color estrictamente semántico (regla 4) ---------- */
+
+.sev-high { color: var(--sev-high); }
+.sev-medium, .sev-low { color: var(--sev-medium); }
+.sev-info { color: var(--sev-info); }
+.status-ok, .status-resolved { color: var(--success); }
+.status-error { color: var(--sev-high); }
+
+.badge {
+  font-size: 0.8rem;
+  padding: 1px var(--space-1);
+  border: 1px solid var(--border);
+}
+.badge.sev-high { border-color: var(--sev-high); }
+.badge.sev-medium, .badge.sev-low { border-color: var(--sev-medium); }
+.badge.sev-info { border-color: var(--sev-info); }
+
+.summary-counts { font-size: 1rem; margin: var(--space-3) 0; }
+.summary-counts .count { font-weight: 700; margin-right: var(--space-4); }
+
+/* ---------- panel de consola tipo terminal (pantalla 3) ---------- */
+
+.console {
+  background: var(--console-bg);
+  color: var(--console-text);
+  padding: var(--space-3);
+  height: 420px;
+  overflow-y: auto;
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.console .line { padding: 1px 0; }
+.console .line.sev-high { color: #ff8080; }
+.console .line.sev-medium, .console .line.sev-low { color: #ffd35c; }
+.console .line.sev-info { color: #79aaff; }
+/* pantalla 4: el mismo panel, pero colapsado dentro de un <details> — se
+   ajusta a su contenido en vez de reservar los 420px fijos de la vista en
+   vivo (pantalla 3), con un techo para no dejarlo crecer sin límite. */
+.console-auto-height { height: auto; max-height: 420px; }
+
+/* ---------- utilidades ---------- */
+
+.muted { color: var(--text-muted); }
+.small { font-size: 0.85rem; }
+.callout {
+  border: 1px solid var(--sev-medium);
+  color: var(--sev-medium);
+  padding: var(--space-2) var(--space-3);
+  margin: var(--space-3) 0;
+}
+.callout a { font-weight: 600; }
+.raw-json {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: var(--space-1);
+}
+
+footer.site {
+  border-top: 1px solid var(--border);
+  padding: var(--space-3) var(--space-4);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}

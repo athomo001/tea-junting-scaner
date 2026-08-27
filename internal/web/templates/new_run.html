@@ -1,0 +1,137 @@
+{{define "content"}}
+<h1>{{t .Lang "new_title"}}</h1>
+
+{{if .Error}}<p class="status-error">{{.Error}}</p>{{end}}
+
+<form method="post" action="/runs" x-data="{
+  activeEnabled: false,
+  portsChecked: true,
+  headersChecked: true,
+  authorized: false
+}">
+  <p>
+    <label for="target">{{t .Lang "new_target_label"}}</label><br>
+    <input type="text" id="target" name="target" value="{{.Target}}" placeholder="{{t .Lang "new_target_hint"}}" size="40" required autofocus>
+  </p>
+
+  {{if .Providers}}
+  <h2>{{t .Lang "new_providers_title"}}</h2>
+  <fieldset>
+    {{range .Providers}}
+    <label class="checkbox-row" {{if not .Enabled}}data-disabled="true"{{end}}>
+      <input type="checkbox" name="providers" value="{{.Name}}" {{if .Enabled}}checked{{else}}disabled{{end}}>
+      <span>{{.Name}} — {{if .Enabled}}{{t $.Lang "new_provider_configured"}}{{else}}{{t $.Lang "new_provider_missing_key"}}{{end}}</span>
+    </label>
+    {{end}}
+  </fieldset>
+  {{end}}
+
+  <h2>{{t .Lang "new_checks_title"}}</h2>
+
+  <h3>{{t .Lang "new_passive_section"}}</h3>
+  <fieldset x-data="{ all: true }">
+    <label class="checkbox-row header">
+      <input type="checkbox" x-model="all" @change="tjscanSelectAll($el, all)">
+      <span>{{t .Lang "new_select_all"}}</span>
+    </label>
+    <div class="indent">
+      <label class="checkbox-row">
+        <input type="checkbox" name="checks" value="email" checked>
+        <span>{{t .Lang "new_check_email"}}</span>
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" name="checks" value="subtakeover" checked>
+        <span>{{t .Lang "new_check_subtakeover"}}</span>
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" name="checks" value="typosquat" checked>
+        <span>{{t .Lang "new_check_typosquat"}}</span>
+      </label>
+      <label class="checkbox-row" {{if not .DorkingAvailable}}data-disabled="true"{{end}}>
+        <input type="checkbox" name="checks" value="dorking" {{if .DorkingAvailable}}checked{{else}}disabled{{end}}>
+        <span>{{t .Lang "new_check_dorking"}}</span>
+        {{if not .DorkingAvailable}}<span class="desc">{{t .Lang "new_check_dorking_hint"}}</span>{{end}}
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" name="checks" value="threat_intel" checked>
+        <span>{{t .Lang "new_check_threat_intel"}}</span>
+      </label>
+    </div>
+  </fieldset>
+
+  <h3>{{t .Lang "new_active_section"}}</h3>
+  <label class="checkbox-row header">
+    <input type="checkbox" name="active" x-model="activeEnabled">
+    <span>{{t .Lang "new_active_toggle"}}</span>
+  </label>
+
+  <fieldset class="indent" x-show="activeEnabled" x-cloak>
+    <label class="checkbox-row">
+      <input type="checkbox" name="checks" value="ports" x-model="portsChecked" checked>
+      <span>{{t .Lang "new_check_ports"}}</span>
+    </label>
+    <label class="checkbox-row" :data-disabled="!portsChecked ? 'true' : null">
+      <input type="checkbox" x-model="headersChecked" :disabled="!portsChecked">
+      <span>{{t .Lang "new_check_headers"}}</span>
+      <span class="desc" x-show="!portsChecked">{{t .Lang "new_check_headers_hint"}}</span>
+      <template x-if="headersChecked && portsChecked">
+        <span>
+          <input type="hidden" name="checks" value="headers">
+          <input type="hidden" name="checks" value="sri">
+          <input type="hidden" name="checks" value="tech">
+        </span>
+      </template>
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" name="checks" value="storage" checked>
+      <span>{{t .Lang "new_check_storage"}}</span>
+    </label>
+    <label class="checkbox-row" :data-disabled="!portsChecked ? 'true' : null">
+      <input type="checkbox" name="checks" value="exposed_paths" :disabled="!portsChecked" checked>
+      <span>{{t .Lang "new_check_exposed_paths"}}</span>
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" name="checks" value="subtakeover" checked>
+      <span>{{t .Lang "new_check_subtakeover_active"}}</span>
+    </label>
+    <label class="checkbox-row" :data-disabled="!portsChecked ? 'true' : null">
+      <input type="checkbox" name="checks" value="tls" :disabled="!portsChecked" checked>
+      <span>{{t .Lang "new_check_tls"}}</span>
+    </label>
+
+    <p>
+      <label for="port_profile">{{t .Lang "new_port_profile_label"}}</label>
+      <select id="port_profile" name="port_profile" x-show="portsChecked">
+        {{range .PortProfiles}}
+        <option value="{{.Name}}" {{if eq .Name "normal"}}selected{{end}}>{{.Name}} ({{.PortCount}} {{t $.Lang "new_port_profile_count"}})</option>
+        {{end}}
+      </select>
+    </p>
+
+    <p class="hint">{{t .Lang "new_tls_warning"}}</p>
+
+    <label class="checkbox-row">
+      <input type="checkbox" name="authorized" x-model="authorized" :required="activeEnabled">
+      <span>{{t .Lang "new_authorize_label"}}</span>
+    </label>
+  </fieldset>
+
+  <details class="collapse">
+    <summary>{{t .Lang "new_advanced_options"}}</summary>
+    <div class="indent">
+      <p>
+        <label for="cache_mode">{{t .Lang "new_cache_mode_label"}}</label><br>
+        <select id="cache_mode" name="cache_mode">
+          <option value="enabled" selected>{{t .Lang "new_cache_enabled"}}</option>
+          <option value="bypass">{{t .Lang "new_cache_bypass"}}</option>
+          <option value="disabled">{{t .Lang "new_cache_disabled"}}</option>
+        </select>
+      </p>
+    </div>
+  </details>
+
+  <p>
+    <button type="submit" class="primary" :disabled="activeEnabled && !authorized">{{t .Lang "new_submit"}}</button>
+  </p>
+</form>
+{{end}}

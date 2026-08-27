@@ -1,0 +1,35 @@
+{
+  "_nota": "Dataset propio (no un port de Wappalyzer) — spec/07-superficie-de-amenaza.md sección H anticipa resolver licencia/fuente concreta al implementar; se optó por un ruleset original y acotado (huellas técnicas de dominio público: meta generator, rutas estáticas conocidas, headers estándar) en vez de vendorizar un dataset de terceros completo, mismo criterio de 'best-effort, no exhaustivo' que ya usan los selectores DKIM (07-A) y los servicios conocidos de subtakeover (07-F). Un port completo de Wappalyzer queda como trabajo futuro si hace falta más cobertura.",
+  "technologies": [
+    {"name": "WordPress", "category": "cms", "html_patterns": ["wp-content/", "wp-includes/", "/wp-json/"], "meta_generator_patterns": ["^WordPress"]},
+    {"name": "Joomla", "category": "cms", "html_patterns": ["/media/jui/", "Joomla!"], "meta_generator_patterns": ["^Joomla"]},
+    {"name": "Drupal", "category": "cms", "html_patterns": ["/sites/default/files/", "Drupal.settings"], "header_patterns": {"X-Generator": "Drupal"}, "meta_generator_patterns": ["^Drupal"]},
+    {"name": "Shopify", "category": "cms", "html_patterns": ["cdn.shopify.com", "Shopify.theme"], "header_patterns": {"X-Shopify-Stage": ""}},
+    {"name": "Magento", "category": "cms", "html_patterns": ["/skin/frontend/", "Mage.Cookies", "/static/version"], "cookie_patterns": ["^frontend$"]},
+    {"name": "Wix", "category": "cms", "html_patterns": ["static.wixstatic.com"], "meta_generator_patterns": ["^Wix"]},
+    {"name": "Squarespace", "category": "cms", "html_patterns": ["static1.squarespace.com"], "meta_generator_patterns": ["^Squarespace"]},
+    {"name": "Ghost", "category": "cms", "meta_generator_patterns": ["^Ghost"]},
+    {"name": "React", "category": "framework", "html_patterns": ["data-reactroot", "react-dom"]},
+    {"name": "Vue.js", "category": "framework", "html_patterns": ["__vue_app__", "Vue.config", "data-v-app"]},
+    {"name": "Angular", "category": "framework", "html_patterns": ["ng-version", "ng-app"]},
+    {"name": "Next.js", "category": "framework", "html_patterns": ["__NEXT_DATA__", "_next/static"]},
+    {"name": "jQuery", "category": "library", "html_patterns": ["jquery.min.js", "jquery-3", "jquery-1"]},
+    {"name": "Bootstrap", "category": "library", "html_patterns": ["bootstrap.min.css", "bootstrap.bundle"]},
+    {"name": "Google Analytics", "category": "analytics", "html_patterns": ["www.google-analytics.com", "googletagmanager.com"]},
+    {"name": "nginx", "category": "server", "header_patterns": {"Server": "nginx"}},
+    {"name": "Apache", "category": "server", "header_patterns": {"Server": "Apache"}},
+    {"name": "Microsoft IIS", "category": "server", "header_patterns": {"Server": "Microsoft-IIS"}},
+    {"name": "PHP", "category": "language", "header_patterns": {"X-Powered-By": "PHP"}},
+    {"name": "Express", "category": "framework", "header_patterns": {"X-Powered-By": "Express"}},
+    {"name": "Cloudflare", "category": "cdn", "header_patterns": {"CF-RAY": ""}},
+    {"name": "Varnish", "category": "cdn", "header_patterns": {"X-Varnish": ""}}
+  ],
+  "waf_challenges": [
+    {"name": "Cloudflare", "title_patterns": ["Just a moment"], "cookie_patterns": ["^__cf_chl_"], "header_patterns": {"cf-mitigated": ""}},
+    {"name": "Akamai", "header_patterns": {"Server": "AkamaiGHost"}},
+    {"name": "PerimeterX", "cookie_patterns": ["^_px", "^_pxhd"]},
+    {"name": "DataDome", "cookie_patterns": ["^datadome"]},
+    {"name": "Imperva/Incapsula", "html_patterns": ["Request unsuccessful. Incapsula incident ID"]},
+    {"name": "Sucuri", "title_patterns": ["Access Denied - Sucuri Website Firewall"], "header_patterns": {"X-Sucuri-ID": ""}}
+  ]
+}

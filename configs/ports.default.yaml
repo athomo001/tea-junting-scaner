@@ -1,0 +1,91 @@
+# Perfiles de puertos para la fase de escaneo activo — spec/05-reglas-de-negocio.md,
+# "Escaneo activo: puertos y perfiles" (heredado del diseño original, sin cambios de
+# alcance). internal/scanner/profiles.go arma los 4 perfiles a partir de estas 3 listas:
+#
+#   rapido     = comunes                              (8 puertos)
+#   normal     = comunes ∪ extendidos                  (~30 puertos, default)
+#   desarrollo = comunes ∪ rangos_desarrollo            (~1200 puertos)
+#   exhaustivo = normal ∪ desarrollo                    (~1500 puertos)
+#
+# Nota de reconstrucción (ver spec/mapa-mental.md, Fase 4): el proyecto Python original
+# (investigacion/03-ingenieria-inversa-por-script.md) tenía estas mismas listas duplicadas
+# y ya divergentes en al menos 8 archivos distintos (ej. EXTENDED_PORTS con 30 puertos en
+# un archivo y 50 en otro) — no hay una única fuente original de la que copiar byte a byte.
+# Este archivo es una reconstrucción de buena fe que respeta la estructura de 4 perfiles y
+# los tamaños aproximados que ya documenta spec/05, no una copia literal de ningún archivo
+# puntual del proyecto anterior.
+
+comunes:
+  - 80
+  - 443
+  - 8080
+  - 8443
+  - 8000
+  - 9000
+  - 3000
+  - 5000
+
+extendidos:
+  - 21    # FTP
+  - 22    # SSH
+  - 23    # Telnet
+  - 25    # SMTP
+  - 53    # DNS
+  - 110   # POP3
+  - 143   # IMAP
+  - 161   # SNMP
+  - 389   # LDAP
+  - 445   # SMB
+  - 465   # SMTPS
+  - 587   # SMTP submission
+  - 993   # IMAPS
+  - 995   # POP3S
+  - 1433  # MSSQL
+  - 1521  # Oracle
+  - 2049  # NFS
+  - 3306  # MySQL
+  - 3389  # RDP
+  - 5432  # PostgreSQL
+  - 5900  # VNC
+  - 6379  # Redis
+  - 8081
+  - 8888
+  - 9090
+  - 9200  # Elasticsearch
+  - 9443
+  - 27017 # MongoDB
+
+# "Si el puerto preferido está ocupado, el desarrollador usa el consecutivo" — mismo
+# criterio y ejemplos concretos (Fortinet VPN, rangos custom) que documenta
+# investigacion/02-arquitectura-tecnica.md sobre el proyecto original.
+rangos_desarrollo:
+  - inicio: 1000
+    fin: 1099
+  - inicio: 3000
+    fin: 3099
+  - inicio: 4000
+    fin: 4099
+  - inicio: 4880   # rango custom mencionado por el usuario original
+    fin: 4890
+  - inicio: 5000
+    fin: 5099
+  - inicio: 5440   # rango custom mencionado por el usuario original
+    fin: 5450
+  - inicio: 6000
+    fin: 6099
+  - inicio: 7000
+    fin: 7099
+  - inicio: 8000
+    fin: 8099
+  - inicio: 8080
+    fin: 8179
+  - inicio: 8800
+    fin: 8899
+  - inicio: 8900
+    fin: 8999
+  - inicio: 9000
+    fin: 9099
+  - inicio: 9100
+    fin: 9199
+  - inicio: 9440   # servicios tipo Fortinet VPN
+    fin: 9450

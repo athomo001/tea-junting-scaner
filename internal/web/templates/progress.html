@@ -1,0 +1,31 @@
+{{define "content"}}
+<div class="actions-bar">
+  <h1 class="mono">{{.Target}}</h1>
+  <button type="button" class="btn"
+    hx-post="/api/v1/runs/{{.RunID}}/cancel"
+    hx-confirm="{{t .Lang "progress_cancel_confirm"}}"
+    hx-swap="none">{{t .Lang "progress_cancel"}}</button>
+</div>
+
+<div hx-ext="sse" sse-connect="/api/v1/runs/{{.RunID}}/events">
+  <div id="console" class="console" sse-swap="asset,finding,intel,signal,done" hx-swap="beforeend">
+    <div class="line muted">{{t .Lang "progress_waiting"}}</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var runID = {{.RunID}};
+  var el = document.getElementById("console");
+  var mo = new MutationObserver(function () { el.scrollTop = el.scrollHeight; });
+  mo.observe(el, { childList: true });
+
+  document.body.addEventListener("htmx:sseMessage", function (evt) {
+    if (evt.detail && evt.detail.type === "done") {
+      mo.disconnect();
+      setTimeout(function () { window.location = "/runs/" + runID; }, 1200);
+    }
+  });
+})();
+</script>
+{{end}}

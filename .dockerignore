@@ -1,0 +1,16 @@
+# No hace falta para compilar el binario — reduce el contexto de build.
+.git/
+.claude/
+.agents/
+investigacion/
+spec/
+node_modules/
+dist/
+
+# Binarios/base de datos de desarrollo local — nunca deberían terminar
+# horneados dentro de la imagen.
+/tjscan
+/tjscan.exe
+*.db
+*.db-journal
+*.log

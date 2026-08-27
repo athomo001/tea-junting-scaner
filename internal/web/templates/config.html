@@ -1,0 +1,58 @@
+{{define "content"}}
+<h1>{{t .Lang "config_title"}}</h1>
+
+<h2>{{t .Lang "config_providers_title"}}</h2>
+<p class="hint">{{t .Lang "config_providers_hint"}}</p>
+<ul class="list-plain">
+  {{range .Providers}}
+  <li>{{.Name}} — {{if .Enabled}}<span class="status-ok">{{t $.Lang "config_yes"}}</span>{{else}}<span class="muted">{{t $.Lang "config_no"}}</span>{{end}}</li>
+  {{end}}
+</ul>
+
+<h2>{{t .Lang "config_settings_title"}}</h2>
+<p class="hint">{{t .Lang "config_settings_hint"}}</p>
+
+{{if .SettingsSaved}}<p class="status-ok">{{t .Lang "config_settings_saved"}}</p>{{end}}
+{{if .SettingsError}}<p class="status-error">{{.SettingsError}}</p>{{end}}
+
+<form method="post" action="/config/settings">
+  <table class="data">
+    <tbody>
+      {{range .SettingFields}}
+      <tr id="setting-row-{{.Key}}">
+        <td>{{.Label}}<br><span class="mono small muted">{{.Key}}</span></td>
+        <td>
+          <input type="password" name="{{.Key}}"
+            placeholder="{{if .Configured}}{{t $.Lang "config_settings_placeholder_set"}}{{else}}{{t $.Lang "config_settings_placeholder_unset"}}{{end}}"
+            autocomplete="off" size="28">
+        </td>
+        <td class="small muted">
+          {{if .Configured}}
+            {{if eq .Source "ui"}}{{t $.Lang "config_settings_source_ui"}}{{else}}{{t $.Lang "config_settings_source_env"}}{{end}}
+          {{end}}
+        </td>
+        <td class="row-actions">
+          {{if eq .Source "ui"}}
+          <button type="button" class="btn-link"
+            hx-delete="/api/v1/settings/{{.Key}}"
+            hx-confirm="{{t $.Lang "config_settings_remove_confirm"}}"
+            hx-target="#setting-row-{{.Key}}"
+            hx-swap="delete">{{t $.Lang "history_delete"}}</button>
+          {{end}}
+        </td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  <p>
+    <button type="submit" class="primary">{{t .Lang "config_settings_save"}}</button>
+  </p>
+</form>
+
+<h2>{{t .Lang "config_port_profiles_title"}}</h2>
+<ul class="list-plain">
+  {{range .PortProfiles}}
+  <li class="mono">{{.Name}} — {{.PortCount}} {{t $.Lang "new_port_profile_count"}}</li>
+  {{end}}
+</ul>
+{{end}}

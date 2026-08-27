@@ -1,0 +1,32 @@
+services:
+  tjscan:
+    build: .
+    ports:
+      # TJSCAN_PORT: puerto del HOST (útil si 8090 ya está ocupado en tu
+      # máquina) — el contenedor siempre escucha en 8090 puertas adentro,
+      # eso no cambia. Default 8090 si no se define en .env.
+      - "${TJSCAN_PORT:-8090}:8090"
+    volumes:
+      - tjscan-data:/data
+    environment:
+      # Todas opcionales — un provider/check sin su key queda deshabilitado
+      # en vez de romper la corrida (spec/05-reglas-de-negocio.md). Se leen
+      # de un archivo .env junto a este compose.yml (copiar .env.example a
+      # .env y completar las que se tengan) — nunca se versiona .env.
+      - TJSCAN_SHODAN_API_KEY=${TJSCAN_SHODAN_API_KEY:-}
+      - TJSCAN_VIRUSTOTAL_API_KEY=${TJSCAN_VIRUSTOTAL_API_KEY:-}
+      - TJSCAN_ABUSEIPDB_API_KEY=${TJSCAN_ABUSEIPDB_API_KEY:-}
+      - TJSCAN_HUNTER_API_KEY=${TJSCAN_HUNTER_API_KEY:-}
+      - TJSCAN_HIBP_API_KEY=${TJSCAN_HIBP_API_KEY:-}
+      - TJSCAN_DEHASHED_EMAIL=${TJSCAN_DEHASHED_EMAIL:-}
+      - TJSCAN_DEHASHED_API_KEY=${TJSCAN_DEHASHED_API_KEY:-}
+      - TJSCAN_GOOGLE_CSE_API_KEY=${TJSCAN_GOOGLE_CSE_API_KEY:-}
+      - TJSCAN_GOOGLE_CSE_CX=${TJSCAN_GOOGLE_CSE_CX:-}
+      - TJSCAN_BRAVE_SEARCH_API_KEY=${TJSCAN_BRAVE_SEARCH_API_KEY:-}
+      - TJSCAN_GITHUB_TOKEN=${TJSCAN_GITHUB_TOKEN:-}
+      - TJSCAN_THREATFOX_AUTH_KEY=${TJSCAN_THREATFOX_AUTH_KEY:-}
+      - TJSCAN_URLHAUS_AUTH_KEY=${TJSCAN_URLHAUS_AUTH_KEY:-}
+    restart: unless-stopped
+
+volumes:
+  tjscan-data:

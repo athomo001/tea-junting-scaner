@@ -1,0 +1,40 @@
+{{define "content"}}
+<div class="actions-bar">
+  <h1>{{t .Lang "home_title"}}</h1>
+  <a class="btn primary" href="/runs/new">{{t .Lang "home_new_button"}}</a>
+</div>
+
+{{if not .Targets}}
+  <p class="muted">{{t .Lang "home_empty"}}</p>
+{{else}}
+<table class="data">
+  <thead>
+    <tr>
+      <th>{{t .Lang "home_col_target"}}</th>
+      <th>{{t .Lang "home_col_last_run"}}</th>
+      <th>{{t .Lang "home_col_assets"}}</th>
+      <th>{{t .Lang "home_col_status"}}</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {{range .Targets}}
+    <tr id="target-row-{{.ID}}">
+      <td class="mono"><a href="/targets/{{.ID}}">{{.Value}}</a></td>
+      <td>{{if .LastRunAt}}{{.LastRunAt.Format "2006-01-02 15:04"}}{{else}}<span class="muted">{{t $.Lang "home_never_run"}}</span>{{end}}</td>
+      <td>{{.AssetCount}}</td>
+      <td>{{if .LastRunStatus}}<span class="status-{{.LastRunStatus}}">{{.LastRunStatus}}</span>{{end}}</td>
+      <td class="row-actions">
+        <a href="/targets/{{.ID}}">{{t $.Lang "home_view_history"}}</a>
+        <button type="button" class="btn-link"
+          hx-delete="/api/v1/targets/{{.ID}}"
+          hx-confirm="{{t $.Lang "home_delete_confirm"}}"
+          hx-target="#target-row-{{.ID}}"
+          hx-swap="delete">{{t $.Lang "home_delete"}}</button>
+      </td>
+    </tr>
+    {{end}}
+  </tbody>
+</table>
+{{end}}
+{{end}}
