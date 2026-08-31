@@ -14,8 +14,8 @@ import (
 )
 
 // puertosTLS son los puertos que se prueban por HTTPS en vez de HTTP —
-// heredado del diseño original (investigacion/02-arquitectura-tecnica.md:
-// "https:// si el puerto está en una lista de puertos típicamente TLS").
+// heredado del diseño original ("https:// si el puerto está en una lista de
+// puertos típicamente TLS").
 var puertosTLS = map[int]bool{443: true, 8443: true, 9443: true, 8843: true}
 
 // EsPuertoTLS reporta si puerto se prueba por HTTPS en vez de HTTP — función

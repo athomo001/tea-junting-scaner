@@ -1,8 +1,8 @@
 # Plan de mejoras — Tea Junting Scanner
 
-Basado en la investigación completa en [`investigacion/`](investigacion/README.md). Este
-documento responde a tres preguntas: ¿qué arreglar ya?, ¿conviene cambiar de lenguaje?, ¿qué
-capacidades nuevas vale la pena traer?
+Basado en la ingeniería inversa del proyecto Python original (documentación de trabajo ya
+retirada del repositorio). Este documento responde a tres preguntas: ¿qué arreglar ya?,
+¿conviene cambiar de lenguaje?, ¿qué capacidades nuevas vale la pena traer?
 
 > **Actualización 1**: se define ir directo a **Go**, con una sola herramienta llamada
 > **`tjscan`** que sirve tanto para uso por línea de comandos como para una interfaz web ligera,

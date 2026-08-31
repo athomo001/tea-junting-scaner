@@ -8,7 +8,7 @@
 #   exhaustivo = normal ∪ desarrollo                    (~1500 puertos)
 #
 # Nota de reconstrucción (ver spec/mapa-mental.md, Fase 4): el proyecto Python original
-# (investigacion/03-ingenieria-inversa-por-script.md) tenía estas mismas listas duplicadas
+# tenía estas mismas listas duplicadas
 # y ya divergentes en al menos 8 archivos distintos (ej. EXTENDED_PORTS con 30 puertos en
 # un archivo y 50 en otro) — no hay una única fuente original de la que copiar byte a byte.
 # Este archivo es una reconstrucción de buena fe que respeta la estructura de 4 perfiles y
@@ -56,8 +56,8 @@ extendidos:
   - 27017 # MongoDB
 
 # "Si el puerto preferido está ocupado, el desarrollador usa el consecutivo" — mismo
-# criterio y ejemplos concretos (Fortinet VPN, rangos custom) que documenta
-# investigacion/02-arquitectura-tecnica.md sobre el proyecto original.
+# criterio y ejemplos concretos (Fortinet VPN, rangos custom) que usaba el proyecto
+# Python original.
 rangos_desarrollo:
   - inicio: 1000
     fin: 1099

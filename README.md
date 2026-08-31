@@ -4,7 +4,14 @@
 
 `Tea Junting Scaner` es un escáner modular escrito en Go diseñado para recolectar información, identificar activos expuestos y auditar la seguridad perimetral de un dominio o dirección IP. Realiza análisis pasivos mediante OSINT y, bajo autorización explícitamente concedida, escaneos activos sobre la red y puertos del objetivo.
 
-El diseño del modelo de datos, reglas de negocio y catálogo de chequeos vive en la carpeta [`spec/`](spec/README.md).
+**¿Qué revisa exactamente y cómo?** Está todo documentado en [`docs/`](docs/README.md):
+
+* [`docs/01-que-hace.md`](docs/01-que-hace.md) — qué es, qué no es, y el paso a paso de una corrida.
+* [`docs/02-que-revisa.md`](docs/02-que-revisa.md) — el catálogo completo de chequeos, con la técnica y la severidad de cada uno.
+* [`docs/03-fuentes-externas.md`](docs/03-fuentes-externas.md) — qué APIs y feeds consulta y cuáles necesitan key.
+* [`docs/04-preguntas-frecuentes.md`](docs/04-preguntas-frecuentes.md) — respuestas rápidas ("¿hace ping?", "¿es intrusivo?").
+
+El diseño interno del modelo de datos y las reglas de negocio vive en la carpeta `spec/` (no versionada).
 
 ---
 
