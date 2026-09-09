@@ -1,6 +1,7 @@
 # 🍵 Tea Junting Scaner
 
 > Herramienta profesional de **Threat Hunting Externo** y **Attack Surface Management** (Gestión de la Superficie de Ataque).
+<a href="https://www.buymeacoffee.com/athomo"><img src="https://img.buymeacoffee.com/button-api/?text=Comprame%20un%20cafecito&emoji=&slug=athomo&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" /></a>
 
 `Tea Junting Scaner` es un escáner modular escrito en Go diseñado para recolectar información, identificar activos expuestos y auditar la seguridad perimetral de un dominio o dirección IP. Realiza análisis pasivos mediante OSINT y, bajo autorización explícitamente concedida, escaneos activos sobre la red y puertos del objetivo.
 
